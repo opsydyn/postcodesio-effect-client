@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
-import { Effect, Layer } from "effect";
-import { FastCheck } from "effect/testing";
-import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient";
+import { Effect, Layer, Schema } from "effect";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 
 import { isApiNotFoundError, PostcodesClient } from "../src/index.ts";
+import { checkProperty } from "./helpers/checkProperty.ts";
 import {
 	getSpikeMockServerBaseUrl,
 	startSpikeMockServer,
@@ -24,48 +25,41 @@ afterAll(() => {
 });
 
 describe("client behavioral properties", () => {
-	test("lookupPostcode always yields PostcodeResult or ApiNotFoundError for any string input — path encoding never escapes the postcodes route", async () => {
+	test("lookupPostcode confines valid input to one segment and rejects invalid paths", async () => {
 		// Build the layer once outside the property so it is not rebuilt per iteration.
 		const layer = PostcodesClient.layer({ baseUrl }).pipe(Layer.provide(FetchHttpClient.layer));
 
-		await FastCheck.assert(
-			FastCheck.asyncProperty(FastCheck.string({ minLength: 1 }), (s) =>
-				Effect.runPromise(
-					PostcodesClient.pipe(
-						Effect.flatMap(({ lookupPostcode }) => lookupPostcode(s)),
-						Effect.match({
-							onFailure: (e) => ({ ok: false as const, error: e }),
-							onSuccess: () => ({ ok: true as const }),
-						}),
-						Effect.provide(layer),
-					),
-				).then(
-					// A SchemaError would indicate path encoding failed and the request hit a
-					// different route (e.g., wrong endpoint) whose response shape doesn't match
-					// PostcodeResult. This check verifies that doesn't happen — all requests
-					// succeed as PostcodeResult or fail with ApiNotFoundError (404 for unknown).
-					(outcome) => outcome.ok || isApiNotFoundError(outcome.error),
+		await checkProperty(
+			Schema.NonEmptyString,
+			(postcode) =>
+				PostcodesClient.pipe(
+					Effect.flatMap((client) => client.lookupPostcode(postcode)),
+					Effect.match({
+						onFailure: (error) =>
+							isApiNotFoundError(error) ||
+							((!postcode.isWellFormed() || /^(?:\.|%2e){1,2}$/i.test(postcode)) &&
+								HttpClientError.isHttpClientError(error) &&
+								error.reason._tag === "InvalidUrlError"),
+						onSuccess: () => true,
+					}),
+					Effect.provide(layer),
 				),
-			),
-			{ numRuns: 25 },
+			25,
 		);
 	});
 
 	test("bulkLookupPostcodes always returns an array for any non-empty input", async () => {
 		const layer = PostcodesClient.layer({ baseUrl }).pipe(Layer.provide(FetchHttpClient.layer));
 
-		await FastCheck.assert(
-			FastCheck.asyncProperty(
-				FastCheck.array(FastCheck.string(), { minLength: 1, maxLength: 10 }),
-				(postcodes) =>
-					Effect.runPromise(
-						PostcodesClient.pipe(
-							Effect.flatMap(({ bulkLookupPostcodes }) => bulkLookupPostcodes(postcodes)),
-							Effect.provide(layer),
-						),
-					).then(Array.isArray),
-			),
-			{ numRuns: 25 },
+		await checkProperty(
+			Schema.Array(Schema.String).check(Schema.isMinLength(1), Schema.isMaxLength(10)),
+			(postcodes) =>
+				PostcodesClient.pipe(
+					Effect.flatMap((client) => client.bulkLookupPostcodes(postcodes)),
+					Effect.map(Array.isArray),
+					Effect.provide(layer),
+				),
+			25,
 		);
 	});
 

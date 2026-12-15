@@ -1,10 +1,11 @@
-import { Effect } from "effect";
-import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient";
-import * as HttpClient from "effect/unstable/http/HttpClient";
-import * as HttpClientRequest from "effect/unstable/http/HttpClientRequest";
+import { Effect, Schema } from "effect";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import * as PostcodesFull from "../../generated/PostcodesFull.ts";
 import { makeApiConfig } from "../ApiConfig.ts";
+import { OutcodeResult } from "../Results.ts";
 
 const configureHttpClient = (
 	client: HttpClient.HttpClient,
@@ -19,15 +20,16 @@ const program = Effect.gen(function* () {
 	const [outcode, outcodeResponse] = yield* client.FindOutcode("SW1A", {
 		config: { includeResponse: true },
 	});
+	const resultData = yield* Schema.decodeUnknownEffect(OutcodeResult)(outcode.result);
 
 	return {
 		outcode: {
 			status: outcodeResponse.status,
-			outcode: outcode.result.outcode,
-			countries: outcode.result.country,
-			districts: outcode.result.admin_district,
-			latitude: outcode.result.latitude,
-			longitude: outcode.result.longitude,
+			outcode: resultData.outcode,
+			countries: resultData.country,
+			districts: resultData.admin_district,
+			latitude: resultData.latitude,
+			longitude: resultData.longitude,
 		},
 	};
 });

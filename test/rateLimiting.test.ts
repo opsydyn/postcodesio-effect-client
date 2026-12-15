@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 
 import { Effect, Fiber, Ref } from "effect";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as RateLimiter from "effect/persistence/RateLimiter";
 import { TestClock } from "effect/testing";
-import * as HttpClient from "effect/unstable/http/HttpClient";
-import * as HttpClientResponse from "effect/unstable/http/HttpClientResponse";
-import * as RateLimiter from "effect/unstable/persistence/RateLimiter";
 
 import { RateLimiterLive } from "../src/internal/RateLimiting.ts";
 

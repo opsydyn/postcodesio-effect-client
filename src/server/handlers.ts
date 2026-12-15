@@ -1,6 +1,6 @@
 import { Effect, Layer } from "effect";
-import * as FetchHttpClient from "effect/unstable/http/FetchHttpClient";
-import * as HttpApiBuilder from "effect/unstable/httpapi/HttpApiBuilder";
+import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
 import { makeApiConfig } from "../ApiConfig.ts";
 import { isApiNotFoundError } from "../Errors.ts";

@@ -1,6 +1,6 @@
 import * as Duration from "effect/Duration";
 import * as Layer from "effect/Layer";
-import * as RateLimiter from "effect/unstable/persistence/RateLimiter";
+import * as RateLimiter from "effect/persistence/RateLimiter";
 
 export const defaultRateLimit: {
 	readonly window: Duration.Duration;

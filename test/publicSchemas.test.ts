@@ -22,6 +22,12 @@ import {
 } from "./helpers/fixtures.ts";
 
 describe("public result schemas", () => {
+	test("rejects non-object outcode results", () => {
+		for (const value of [null, "SW1A", 42, true, []]) {
+			expect(Schema.is(OutcodeResult)(value)).toBe(false);
+		}
+	});
+
 	test("decode representative unwrapped production method results", () => {
 		expect(Schema.decodeUnknownSync(PostcodeResult)(productionPostcodeResult).incode).toBe("1AA");
 		expect(

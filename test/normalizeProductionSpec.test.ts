@@ -8,6 +8,23 @@ import {
 const fixture: ProductionSpec = {
 	openapi: "3.1.0",
 	paths: {
+		"/outcodes/{outcode}": {
+			get: {
+				responses: {
+					"200": {
+						content: {
+							"application/json": {
+								schema: {
+									properties: {
+										result: { oneOf: [{ properties: { outcode: { type: "string" } } }] },
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
 		"/postcodes/{postcode}": {
 			get: {
 				responses: {

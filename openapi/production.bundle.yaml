@@ -4528,6 +4528,7 @@ paths:
                             example:
                               - Cities of London and Westminster
                               - Battersea
+                        type: object
       x-codeSamples:
         - lang: http
           label: URL

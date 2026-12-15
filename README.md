@@ -11,7 +11,8 @@ HTTP transport kept internal to the package.
 npm install @opsydyn/effect-postcodes-client effect
 ```
 
-The package requires Effect 4 beta. `@effect/platform-node` is an optional peer
+Version 2 drops support for Effect betas and requires `effect@^4.2.1`. When upgrading from v1, update
+Effect alongside the client. `@effect/platform-node@^4.2.1` is an optional peer
 dependency, needed only when you use `PostcodesClient.layer` with
 `NodeHttpClient`; `PostcodesClient.make()` and `PostcodesClient.Default` use the
 built-in Fetch HTTP client.

@@ -1,20 +1,19 @@
 import { describe, expect, test } from "bun:test";
 
-import * as OpenApi from "effect/unstable/httpapi/OpenApi";
+import * as OpenApi from "effect/http-api/OpenApi";
 
 import { Api } from "../src/server/Api.ts";
 
 interface OpenApiSchema {
 	readonly type?: string;
 	readonly items?: OpenApiSchema;
-	readonly oneOf?: ReadonlyArray<OpenApiSchema>;
+	readonly anyOf?: ReadonlyArray<OpenApiSchema>;
 	readonly properties?: Readonly<Record<string, OpenApiSchema>>;
-	readonly allOf?: ReadonlyArray<{ readonly maxItems?: number }>;
 }
 
 const hasObjectSchema = (schema: OpenApiSchema | undefined): boolean =>
 	schema?.type === "object" ||
-	schema?.oneOf?.some((candidate) => candidate.type === "object") === true;
+	schema?.anyOf?.some((candidate) => candidate.type === "object") === true;
 
 describe("native server OpenAPI", () => {
 	test("documents concrete production result schemas", () => {
@@ -41,10 +40,9 @@ describe("native server OpenAPI", () => {
 		expect(hasObjectSchema(placeSchema as OpenApiSchema | undefined)).toBe(true);
 		expect(bulkSchema?.type).toBe("array");
 		expect(hasObjectSchema((bulkSchema as OpenApiSchema | undefined)?.items)).toBe(true);
-		expect(
-			((bulkPayloadSchema as OpenApiSchema | undefined)?.properties?.postcodes?.allOf ?? []).some(
-				(constraint) => constraint.maxItems === 100,
-			),
-		).toBe(true);
+		expect(bulkPayloadSchema).toMatchObject({ $ref: "#/components/schemas/BulkLookupRequest" });
+		expect(specification.components.schemas.BulkLookupRequest).toMatchObject({
+			properties: { postcodes: { maxItems: 100 } },
+		});
 	});
 });

@@ -2,7 +2,7 @@
 	"$schema": "https://raw.githubusercontent.com/Effect-TS/language-service/refs/heads/main/schema.json",
 	"compilerOptions": {
 		"target": "ES2022",
-		"lib": ["ES2022"],
+		"lib": ["ES2022", "ES2024.String"],
 		"types": ["bun-types", "node"],
 		"module": "Preserve",
 		"moduleResolution": "Bundler",

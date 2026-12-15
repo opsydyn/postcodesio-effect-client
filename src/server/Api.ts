@@ -1,24 +1,24 @@
 import { Schema } from "effect";
-import * as HttpApi from "effect/unstable/httpapi/HttpApi";
-import * as HttpApiEndpoint from "effect/unstable/httpapi/HttpApiEndpoint";
-import * as HttpApiGroup from "effect/unstable/httpapi/HttpApiGroup";
+import * as HttpApi from "effect/http-api/HttpApi";
+import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint";
+import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 
 import { BulkLookupRequest } from "../../generated/PostcodesProduction.ts";
 import { BulkLookupItem, OutcodeResult, PlaceResult, PostcodeResult } from "../Results.ts";
 
-export class PostcodeNotFound extends Schema.TaggedErrorClass<PostcodeNotFound>()(
+export class PostcodeNotFound extends Schema.TaggedError<PostcodeNotFound>()(
 	"PostcodeNotFound",
 	{ postcode: Schema.String },
 	{ httpApiStatus: 404 },
 ) {}
 
-export class OutcodeNotFound extends Schema.TaggedErrorClass<OutcodeNotFound>()(
+export class OutcodeNotFound extends Schema.TaggedError<OutcodeNotFound>()(
 	"OutcodeNotFound",
 	{ outcode: Schema.String },
 	{ httpApiStatus: 404 },
 ) {}
 
-export class PlaceNotFound extends Schema.TaggedErrorClass<PlaceNotFound>()(
+export class PlaceNotFound extends Schema.TaggedError<PlaceNotFound>()(
 	"PlaceNotFound",
 	{ code: Schema.String },
 	{ httpApiStatus: 404 },

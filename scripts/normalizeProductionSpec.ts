@@ -118,6 +118,19 @@ export const normalizeProductionSpec = (document: unknown): ProductionSpec => {
 	const bulkLookup = requireOperation(paths, "/postcodes", "post");
 	const placeQuery = requireOperation(paths, "/places", "get");
 	const postcodeLookup = requireOperation(paths, "/postcodes/{postcode}", "get");
+	const outcode = requireOperation(paths, "/outcodes/{outcode}", "get");
+	const properties = requireObject(
+		requireSuccessSchema(outcode, "FindOutcode").properties,
+		"FindOutcode properties",
+	);
+	const result = requireObject(properties.result, "FindOutcode result");
+	// Upstream supplies object fields without restricting the JSON type.
+	if (Array.isArray(result.oneOf) && result.oneOf.length === 1) {
+		const branch = requireObject(result.oneOf[0], "FindOutcode result.oneOf[0]");
+		if (isPlainObject(branch.properties) && branch.properties.outcode !== undefined) {
+			branch.type ??= "object";
+		}
+	}
 
 	if (bulkLookup.requestBody === undefined) {
 		bulkLookup.requestBody = bulkLookupRequestBody;

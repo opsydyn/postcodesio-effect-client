@@ -1,9 +1,9 @@
 import * as Data from "effect/Data";
+import type * as HttpClientError from "effect/http/HttpClientError";
+import type * as RateLimiter from "effect/persistence/RateLimiter";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 import type { SchemaError } from "effect/Schema";
-import type * as HttpClientError from "effect/unstable/http/HttpClientError";
-import type * as RateLimiter from "effect/unstable/persistence/RateLimiter";
 
 export const ErrorEnvelope = Schema.Struct({
 	status: Schema.Literal(404),

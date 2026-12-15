@@ -11,8 +11,8 @@ documentation, tests, and release workflow.
 
 - **Runtime**: Bun
 - **Language**: TypeScript
-- **Core**: Effect v4 beta (`effect@4.0.0-beta.98`)
-- **Generator**: `@effect/openapi-generator@4.0.0-beta.98`
+- **Core**: `effect@4.2.1`
+- **Generator**: `@effect/openapi-generator@4.2.1`
 - **Runtime HTTP integration**: Effect Fetch HTTP client by default; optional `@effect/platform-node`
 - **Server/tests**: Elysia
 - **Spec tooling**: `swagger2openapi`, `yaml`

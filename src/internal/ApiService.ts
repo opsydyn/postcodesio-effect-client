@@ -1,8 +1,8 @@
 import { Effect, Match, Predicate, Result } from "effect";
-import * as HttpClient from "effect/unstable/http/HttpClient";
-import * as HttpClientError from "effect/unstable/http/HttpClientError";
-import * as HttpClientRequest from "effect/unstable/http/HttpClientRequest";
-import * as RateLimiter from "effect/unstable/persistence/RateLimiter";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as RateLimiter from "effect/persistence/RateLimiter";
 
 import * as Production from "../../generated/PostcodesProduction.ts";
 import type { ApiConfig } from "../ApiConfig.ts";
@@ -41,14 +41,15 @@ const configureHttpClient = (
 	return client.pipe(HttpClient.mapRequest(configureRequest));
 };
 
-const isNotFoundHttpClientError = (error: unknown): boolean =>
-	HttpClientError.isHttpClientError(error) && error.response?.status === 404;
+const isNotFound = (error: unknown): boolean =>
+	Predicate.isTagged(error, "404") ||
+	(HttpClientError.isHttpClientError(error) && error.response?.status === 404);
 
 const mapProductionError =
 	(resource: string, identifier: string) =>
 	(error: unknown): ApiServiceError =>
 		Match.value(error).pipe(
-			Match.when(isNotFoundHttpClientError, () =>
+			Match.when(isNotFound, () =>
 				ApiNotFoundError(resource, identifier, {
 					status: 404,
 					error: `${resource} not found`,
@@ -56,8 +57,6 @@ const mapProductionError =
 			),
 			Match.orElse((other) => other as ApiServiceError),
 		);
-
-const encodePathSegment = (value: string): string => encodeURIComponent(value);
 
 const minimumBulkPostcodeCount = 1;
 const maximumBulkPostcodeCount = 100;
@@ -112,7 +111,7 @@ export function makeApiServiceFromClient(client: HttpClient.HttpClient, config: 
 
 	return {
 		lookupPostcode: (postcode: string) =>
-			production.LookupPostcode(encodePathSegment(postcode), undefined).pipe(
+			production.LookupPostcode(postcode, undefined).pipe(
 				Effect.map((response) => response.result),
 				Effect.mapError(mapProductionError("postcode", postcode)),
 			),
@@ -125,12 +124,12 @@ export function makeApiServiceFromClient(client: HttpClient.HttpClient, config: 
 				Effect.mapError((error) => error as ApiServiceError),
 			),
 		findOutcode: (outcode: string) =>
-			production.FindOutcode(encodePathSegment(outcode), undefined).pipe(
+			production.FindOutcode(outcode, undefined).pipe(
 				Effect.map((response) => response.result),
 				Effect.mapError(mapProductionError("outcode", outcode)),
 			),
 		findPlace: (code: string) =>
-			production.FindPlace(encodePathSegment(code), undefined).pipe(
+			production.FindPlace(code, undefined).pipe(
 				Effect.map((response) => response.result),
 				Effect.mapError(mapProductionError("place", code)),
 			),
@@ -146,7 +145,7 @@ export function makeApiServiceFromClient(client: HttpClient.HttpClient, config: 
 				Effect.mapError((error) => error as ApiServiceError),
 			),
 		findNearestPostcodes: (postcode: string) =>
-			production.NearestPostcode(encodePathSegment(postcode), undefined).pipe(
+			production.NearestPostcode(postcode, undefined).pipe(
 				Effect.map((response) => response.result),
 				Effect.mapError((error) => error as ApiServiceError),
 			),
@@ -161,26 +160,14 @@ export function makeApiServiceFromClient(client: HttpClient.HttpClient, config: 
 				Effect.mapError((error) => error as ApiServiceError),
 			),
 		lookupTerminatedPostcode: (postcode: string) =>
-			production.LookupTerminatedPostcode(encodePathSegment(postcode), undefined).pipe(
-				Effect.filterOrFail(Predicate.isNotUndefined, () =>
-					ApiNotFoundError("terminated postcode", postcode, {
-						status: 404,
-						error: "Terminated postcode not found",
-					}),
-				),
+			production.LookupTerminatedPostcode(postcode, undefined).pipe(
 				Effect.map((response) => response.result),
-				Effect.mapError((error) => error as ApiServiceError),
+				Effect.mapError(mapProductionError("terminated postcode", postcode)),
 			),
 		lookupScottishPostcode: (postcode: string) =>
-			production.getScottishPostcode(encodePathSegment(postcode), undefined).pipe(
-				Effect.filterOrFail(Predicate.isNotUndefined, () =>
-					ApiNotFoundError("Scottish postcode", postcode, {
-						status: 404,
-						error: "Scottish postcode not found",
-					}),
-				),
+			production.getScottishPostcode(postcode, undefined).pipe(
 				Effect.map((response) => response.result),
-				Effect.mapError((error) => error as ApiServiceError),
+				Effect.mapError(mapProductionError("Scottish postcode", postcode)),
 			),
 	};
 }

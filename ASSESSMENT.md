@@ -39,7 +39,12 @@ generated artefacts and must not be hand-edited.
 
 The generator is suitable here because its replaceable output is isolated:
 
-- handwritten code owns URL configuration, path encoding, input validation,
+- the 4.2.1 generator encodes path parameters and rejects dot segments.
+  Pass raw values to avoid double encoding. Its declared 404 responses
+  enter the failure channel and the wrapper maps them to `ApiNotFoundError`.
+- the normaliser adds the missing object type to the outcode result branch.
+  Without it, generation also accepts scalar, array and null results.
+- handwritten code owns URL configuration, input validation,
   response unwrapping, error mapping, and rate limiting
 - consumer code imports only `@opsydyn/effect-postcodes-client`
 - generated-code lint exceptions remain scoped to generated files
